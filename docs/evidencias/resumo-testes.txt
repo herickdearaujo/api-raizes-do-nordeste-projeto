@@ -1,0 +1,18 @@
+Resumo da execução Newman
+==========================
+
+Executado em: 2026-05-10T16:10:17.406Z
+Coleção: Raizes do Nordeste API - Fluxo corrigido
+
+Estatísticas:
+- iterations: total=1, failed=0, pending=0
+- items: total=30, failed=0, pending=0
+- scripts: total=30, failed=0, pending=0
+- prerequests: total=30, failed=0, pending=0
+- requests: total=30, failed=0, pending=0
+- tests: total=30, failed=0, pending=0
+- assertions: total=38, failed=0, pending=0
+- testScripts: total=30, failed=0, pending=0
+- prerequestScripts: total=0, failed=0, pending=0
+
+Falhas: 0

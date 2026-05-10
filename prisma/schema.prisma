@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENTE
+  ATENDENTE
+  COZINHA
+  GERENTE
+  ADMIN
+}
+
+enum CanalPedido {
+  APP
+  TOTEM
+  BALCAO
+  PICKUP
+  WEB
+}
+
+enum PedidoStatus {
+  AGUARDANDO_PAGAMENTO
+  PAGO
+  REJEITADO
+  PREPARANDO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+
+enum PagamentoStatus {
+  PENDENTE
+  APROVADO
+  REJEITADO
+}
+
+enum FormaPagamento {
+  MOCK
+}
+
+enum PromocaoTipo {
+  PERCENTUAL
+  VALOR_FIXO
+  COMBO
+}
+
+model Usuario {
+  id                String         @id @default(uuid())
+  nome              String
+  email             String         @unique
+  senhaHash         String
+  role              Role           @default(CLIENTE)
+  consentimentoLGPD Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  pedidos           Pedido[]
+  fidelidade        Fidelidade?
+  logs              LogAuditoria[]
+}
+
+model Unidade {
+  id        String    @id @default(uuid())
+  nome      String
+  endereco  String
+  ativa     Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  estoques  Estoque[]
+  pedidos   Pedido[]
+}
+
+model Produto {
+  id          String       @id @default(uuid())
+  nome        String
+  descricao   String?
+  preco       Decimal      @db.Decimal(10, 2)
+  ativo       Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  estoques    Estoque[]
+  itensPedido ItemPedido[]
+}
+
+model Estoque {
+  id         String   @id @default(uuid())
+  unidadeId  String
+  produtoId  String
+  quantidade Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  unidade    Unidade  @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+  produto    Produto  @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([unidadeId, produtoId])
+}
+
+model Pedido {
+  id          String        @id @default(uuid())
+  clienteId   String
+  unidadeId   String
+  canalPedido CanalPedido
+  status      PedidoStatus  @default(AGUARDANDO_PAGAMENTO)
+  valorTotal  Decimal       @db.Decimal(10, 2)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  cliente     Usuario       @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  unidade     Unidade       @relation(fields: [unidadeId], references: [id], onDelete: Restrict)
+  itens       ItemPedido[]
+  pagamento   Pagamento?
+}
+
+model ItemPedido {
+  id            String   @id @default(uuid())
+  pedidoId      String
+  produtoId     String
+  quantidade    Int
+  precoUnitario Decimal  @db.Decimal(10, 2)
+  createdAt     DateTime @default(now())
+
+  pedido        Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto       Produto  @relation(fields: [produtoId], references: [id], onDelete: Restrict)
+}
+
+model Pagamento {
+  id               String          @id @default(uuid())
+  pedidoId         String          @unique
+  status           PagamentoStatus @default(PENDENTE)
+  valor            Decimal         @db.Decimal(10, 2)
+  formaPagamento   FormaPagamento  @default(MOCK)
+  gatewayReference String?
+  payloadResposta  Json?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  pedido           Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+}
+
+model Fidelidade {
+  id            String   @id @default(uuid())
+  usuarioId     String   @unique
+  pontos        Int      @default(0)
+  consentimento Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+}
+
+model Promocao {
+  id                 String       @id @default(uuid())
+  nome               String
+  tipo               PromocaoTipo
+  percentualDesconto Decimal?     @db.Decimal(5, 2)
+  valorFixo          Decimal?     @db.Decimal(10, 2)
+  ativa              Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model LogAuditoria {
+  id         String   @id @default(uuid())
+  usuarioId  String?
+  acao       String
+  entidade   String
+  entidadeId String?
+  payload    Json?
+  createdAt  DateTime @default(now())
+
+  usuario    Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+}

@@ -1,0 +1,156 @@
+newman
+
+Raizes do Nordeste API - Fluxo corrigido
+
+❏ Auth
+↳ T01 - Login cliente
+  POST http://localhost:3000/api/v1/auth/login [200 OK, 712B, 96ms]
+  ✓  status 200
+
+↳ Login atendente
+  POST http://localhost:3000/api/v1/auth/login [200 OK, 723B, 56ms]
+  ✓  status 200
+
+↳ Login cozinha
+  POST http://localhost:3000/api/v1/auth/login [200 OK, 711B, 58ms]
+  ✓  status 200
+
+↳ Login gerente
+  POST http://localhost:3000/api/v1/auth/login [200 OK, 712B, 55ms]
+  ✓  status 200
+
+❏ Catálogo
+↳ T02 - Listar unidades
+  GET http://localhost:3000/api/v1/unidades [200 OK, 510B, 10ms]
+  ✓  status 200
+
+↳ T03 - Listar produtos
+  GET http://localhost:3000/api/v1/produtos [200 OK, 781B, 5ms]
+  ✓  status 200
+
+↳ T04 - Consultar cardápio por unidade
+  GET http://localhost:3000/api/v1/unidades/43edf3bb-d4f3-4e11-a1f8-27fda47f867f/cardapio [200 OK, 652B, 6ms]
+  ✓  status 200
+
+↳ Listar promoções
+  GET http://localhost:3000/api/v1/promocoes [200 OK, 768B, 4ms]
+  ✓  status 200
+
+❏ Pedidos e Pagamentos
+↳ T05 - Criar pedido válido APP
+  POST http://localhost:3000/api/v1/pedidos [201 Created, 441B, 25ms]
+  ✓  status 201
+
+↳ T06 - Pagamento mock aprovado
+  POST http://localhost:3000/api/v1/pagamentos [200 OK, 548B, 66ms]
+  ✓  status 200
+
+↳ T07 - Atualizar status para PREPARANDO
+  PATCH http://localhost:3000/api/v1/pedidos/43d59554-ea9f-4409-9fbd-e456e509580c/status [200 OK, 390B, 50ms]
+  ✓  status 200
+
+↳ T08 - Atualizar status para PRONTO
+  PATCH http://localhost:3000/api/v1/pedidos/43d59554-ea9f-4409-9fbd-e456e509580c/status [200 OK, 386B, 55ms]
+  ✓  status 200
+
+↳ T09 - Atualizar status para ENTREGUE
+  PATCH http://localhost:3000/api/v1/pedidos/43d59554-ea9f-4409-9fbd-e456e509580c/status [200 OK, 388B, 32ms]
+  ✓  status 200
+
+↳ Consultar pedido
+  GET http://localhost:3000/api/v1/pedidos/43d59554-ea9f-4409-9fbd-e456e509580c [200 OK, 1.16kB, 4ms]
+  ✓  status 200
+
+↳ T10 - Filtrar pedidos por canal
+  GET http://localhost:3000/api/v1/pedidos?canalPedido=APP [200 OK, 2.09kB, 5ms]
+  ✓  status 200
+
+↳ Criar pedido para recusa
+  POST http://localhost:3000/api/v1/pedidos [201 Created, 443B, 28ms]
+  ✓  status 201
+
+↳ T11 - Pagamento mock recusado
+  POST http://localhost:3000/api/v1/pagamentos [200 OK, 553B, 46ms]
+  ✓  status 200
+
+↳ Consultar pagamento
+  GET http://localhost:3000/api/v1/pagamentos/72bd83aa-f728-40b7-80c3-828ab6a88cf8 [200 OK, 828B, 9ms]
+  ✓  status 200
+
+❏ Estoque, Fidelidade e Auditoria
+↳ T12 - Consultar estoque
+  GET http://localhost:3000/api/v1/estoque?unidadeId=43edf3bb-d4f3-4e11-a1f8-27fda47f867f [200 OK, 1.69kB, 7ms]
+  ✓  status 200
+
+↳ T13 - Entrada de estoque
+  POST http://localhost:3000/api/v1/estoque/entradas [201 Created, 386B, 45ms]
+  ✓  status 201
+
+↳ T14 - Consultar saldo de fidelidade
+  GET http://localhost:3000/api/v1/fidelidade/saldo [200 OK, 340B, 7ms]
+  ✓  status 200
+
+↳ T15 - Listar auditoria
+  GET http://localhost:3000/api/v1/auditoria [200 OK, 3.64kB, 6ms]
+  ✓  status 200
+
+❏ Erros obrigatórios
+↳ E01 - Sem token em pedidos
+  GET http://localhost:3000/api/v1/pedidos [401 Unauthorized, 423B, 3ms]
+  ✓  status 401
+  ✓  erro padronizado
+
+↳ E02 - Perfil sem permissão 403
+  GET http://localhost:3000/api/v1/estoque [403 Forbidden, 448B, 1ms]
+  ✓  status 403
+  ✓  erro padronizado
+
+↳ E03 - canalPedido ausente 422
+  POST http://localhost:3000/api/v1/pedidos [422 Unprocessable Entity, 485B, 3ms]
+  ✓  status 422
+  ✓  erro padronizado
+
+↳ E04 - Estoque insuficiente 409
+  POST http://localhost:3000/api/v1/pedidos [409 Conflict, 523B, 7ms]
+  ✓  status 409
+  ✓  erro padronizado
+
+↳ E05 - Produto inexistente 404
+  POST http://localhost:3000/api/v1/pedidos [404 Not Found, 522B, 5ms]
+  ✓  status 404
+  ✓  erro padronizado
+
+↳ E06 - Transição inválida 409
+  PATCH http://localhost:3000/api/v1/pedidos/e7bb55d3-0c53-4258-b5d9-bf39694b2f86/status [409 Conflict, 569B, 6ms]
+  ✓  status 409
+  ✓  erro padronizado
+
+↳ E07 - Pagamento duplicado 409
+  POST http://localhost:3000/api/v1/pagamentos [409 Conflict, 461B, 6ms]
+  ✓  status 409
+  ✓  erro padronizado
+
+↳ E08 - Resgate inválido de fidelidade 422
+  POST http://localhost:3000/api/v1/fidelidade/resgatar [422 Unprocessable Entity, 513B, 3ms]
+  ✓  status 422
+  ✓  erro padronizado
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               30 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               30 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               38 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1180ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 14.65kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 23ms [min: 1ms, max: 96ms, s.d.: 25ms] │
+└───────────────────────────────────────────────────────────────┘

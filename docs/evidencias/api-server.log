@@ -1,0 +1,6 @@
+
+> raizes-do-nordeste-backend@1.0.0 start
+> node src/server.js
+
+API Raízes do Nordeste rodando em http://localhost:3000
+Swagger local: http://localhost:3000/api-docs
